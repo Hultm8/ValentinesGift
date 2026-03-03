@@ -297,62 +297,72 @@
 
   // No button chaos
   const taunts = [
-    'Nej 😛', 'Hehe nej', 'Nope!', 'Försök igen',
-    'Nä nä nä', 'Aldrig!', 'Inte en chans', '😂 Nej',
-    'Du hittar mig inte', 'Catch me if you can'
+    'Nej 😛', 'Hehe nej!', 'Nope!', 'Försök igen 😂',
+    'Nä nä nä!', 'Aldrig!', 'Inte en chans', 'För långsamt!',
+    'Du hittar mig inte', 'Catch me if you can 😈', 'LOL nej'
   ];
   let noEscapes = 0;
+  let noCooling = false;
 
   function runAway() {
+    if (noCooling) return;
+    noCooling = true;
+    setTimeout(() => { noCooling = false; }, 200);
+
     const btn = document.getElementById('noBtn');
-    const bw = btn.offsetWidth  || 100;
-    const bh = btn.offsetHeight || 44;
-    const maxX = window.innerWidth  - bw  - 16;
-    const maxY = window.innerHeight - bh  - 16;
 
-    // Random position anywhere on screen
-    const nx = Math.random() * maxX;
-    const ny = Math.random() * maxY;
+    // Use a fixed size estimate on first call before the button is fixed-positioned,
+    // then use getBoundingClientRect for accuracy afterwards
+    const rect = btn.getBoundingClientRect();
+    const bw = rect.width  > 0 ? rect.width  : 110;
+    const bh = rect.height > 0 ? rect.height : 44;
+    const pad = 120;
 
-    // Random spin direction each escape
-    const spin = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 360);
+    const rangeX = Math.max(0, window.innerWidth  - bw - pad * 2);
+    const rangeY = Math.max(0, window.innerHeight - bh - pad * 2);
 
-    // Change label to a taunt
+    const nx = pad + Math.random() * rangeX;
+    const ny = pad + Math.random() * rangeY;
+
     btn.textContent = taunts[noEscapes % taunts.length];
     noEscapes++;
 
-    // Fast snappy movement — no fade, full opacity, random spin
-    btn.style.transition = 'left 0.15s cubic-bezier(.2,1.6,.4,1), top 0.15s cubic-bezier(.2,1.6,.4,1), transform 0.3s ease';
-    btn.style.position  = 'fixed';
-    btn.style.left      = nx + 'px';
-    btn.style.top       = ny + 'px';
-    btn.style.opacity   = '1';
-    btn.style.transform = `rotate(${spin}deg) scale(${0.95 + Math.random() * 0.2})`;
-    btn.style.zIndex    = '999';
+    // Snap to fixed position first (no transition), then animate to new spot
+    if (btn.style.position !== 'fixed') {
+      btn.style.transition = 'none';
+      btn.style.position   = 'fixed';
+      btn.style.left       = rect.left + 'px';
+      btn.style.top        = rect.top  + 'px';
+      btn.style.margin     = '0';
+      btn.style.zIndex     = '999';
+      btn.style.opacity    = '1';
+      // Force reflow so the transition fires properly on next frame
+      btn.getBoundingClientRect();
+    }
 
-    // Shake in place briefly after landing
+    btn.style.transition = 'left 0.18s cubic-bezier(.2,1.5,.4,1), top 0.18s cubic-bezier(.2,1.5,.4,1)';
+    btn.style.left = nx + 'px';
+    btn.style.top  = ny + 'px';
+
+    // Quick bounce-in-place after landing
+    btn.style.transform = 'scale(1)';
     setTimeout(() => {
-      btn.style.transition = 'transform 0.08s ease';
-      btn.style.transform  = `rotate(${spin + 8}deg) scale(1.1)`;
-      setTimeout(() => {
-        btn.style.transform = `rotate(${spin - 4}deg) scale(0.95)`;
-        setTimeout(() => {
-          btn.style.transform = `rotate(${spin}deg) scale(1)`;
-        }, 80);
-      }, 80);
-    }, 160);
+      btn.style.transition = 'transform 0.07s ease';
+      btn.style.transform  = 'scale(1.15)';
+      setTimeout(() => { btn.style.transform = 'scale(0.92)'; }, 70);
+      setTimeout(() => { btn.style.transform = 'scale(1)';    }, 140);
+    }, 190);
   }
 
-  // Track cursor and pre-emptively flee
+  // Pre-emptive flee — runs before she even reaches the button
   document.addEventListener('mousemove', e => {
     const btn = document.getElementById('noBtn');
     if (!btn || btn.style.position !== 'fixed') return;
-    const bx = parseInt(btn.style.left) + (btn.offsetWidth  / 2);
-    const by = parseInt(btn.style.top)  + (btn.offsetHeight / 2);
-    const dx = e.clientX - bx;
-    const dy = e.clientY - by;
-    const dist = Math.sqrt(dx*dx + dy*dy);
-    if (dist < 90) runAway();
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width  / 2;
+    const cy = rect.top  + rect.height / 2;
+    const dist = Math.sqrt((e.clientX - cx) ** 2 + (e.clientY - cy) ** 2);
+    if (dist < 100) runAway();
   });
 
   function confetti() {

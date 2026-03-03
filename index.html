@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agnes 💌</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #12080f;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Stars */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--dur) infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.05; }
+      to   { opacity: 0.7; }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+      width: 100%;
+      max-width: 560px;
+      z-index: 1;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeUp 0.5s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card */
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 100, 130, 0.25);
+      border-radius: 28px;
+      padding: 48px 36px 40px;
+      width: 100%;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Typography */
+    h1 { font-size: 2.4rem; color: #fff; margin-bottom: 10px; }
+    h2 { font-size: 1.5rem; color: #ff7096; margin-bottom: 18px; }
+    p  { font-size: 1.05rem; color: #ccc; line-height: 1.65; margin-bottom: 16px; }
+    .muted { font-size: 0.88rem; color: #777; }
+
+    .emoji-big {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 22px;
+      animation: bob 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes bob {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-10px); }
+    }
+
+    /* Hint label */
+    .hint-label {
+      font-size: 0.78rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #ff7096;
+      margin-bottom: 10px;
+    }
+
+    /* Progress dots */
+    .dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 28px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      transition: background 0.4s;
+    }
+    .dot.on { background: #ff7096; }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 14px 34px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+      margin-top: 8px;
+    }
+    .btn:hover { transform: scale(1.06); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff7096, #ff3060);
+      color: #fff;
+      box-shadow: 0 4px 22px rgba(255, 80, 110, 0.45);
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff7096, #ff3060);
+      color: #fff;
+      box-shadow: 0 4px 22px rgba(255, 80, 110, 0.5);
+      font-size: 1.25rem;
+      padding: 18px 52px;
+    }
+
+    .btn-no {
+      background: rgba(255,255,255,0.08);
+      color: #666;
+      border: 1px solid rgba(255,255,255,0.15);
+      font-size: 0.95rem;
+      padding: 13px 28px;
+      animation: noPulse 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes noPulse {
+      from { box-shadow: 0 0 0px rgba(255, 80, 80, 0); }
+      to   { box-shadow: 0 0 14px rgba(255, 80, 80, 0.55); }
+    }
+
+    .no-warning {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #ff5070;
+      animation: warnShake 2.5s ease-in-out infinite;
+      display: block;
+    }
+    @keyframes warnShake {
+      0%,100% { transform: translateX(0) rotate(0deg);   opacity: 0.7; }
+      20%      { transform: translateX(-4px) rotate(-1deg); opacity: 1; }
+      40%      { transform: translateX(4px)  rotate(1deg);  opacity: 1; }
+      60%      { transform: translateX(-3px) rotate(-0.5deg); }
+      80%      { transform: translateX(3px)  rotate(0.5deg);  }
+    }
+
+    .answer-buttons {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* Yes screen */
+    .big-heart {
+      font-size: 5.5rem;
+      display: block;
+      margin-bottom: 20px;
+      animation: pulse 0.65s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.18); }
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      animation: fall linear forwards;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-20px) rotate(0deg);   opacity: 1; }
+      100% { transform: translateY(110vh) rotate(600deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- Intro -->
+<div class="screen active" id="s-intro">
+  <div class="card">
+    <span class="emoji-big">🤔</span>
+    <h1>Hej Agnes...</h1>
+    <p>Jag har något viktigt att fråga dig.</p>
+    <p>Men först — <strong style="color:#ff7096">några ledtrådar.</strong></p>
+    <p class="muted">Tror du att du kan lista ut det? 😏</p>
+    <button class="btn btn-primary" onclick="go('s-h1')">Jag är redo 👀</button>
+  </div>
+</div>
+
+<!-- Hint 1: Golf -->
+<div class="screen" id="s-h1">
+  <div class="card">
+    <div class="hint-label">Ledtråd #1</div>
+    <span class="emoji-big">🏆</span>
+    <p>Kvällen inleds med att tävla, så jag hoppas du är redo. Om du är tillräckligt bra kan du nog få några fåglar.</p>
+    <button class="btn btn-primary" onclick="go('s-h2')">Nästa ledtråd →</button>
+    <div class="dots">
+      <div class="dot on"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Hint 2: Bar -->
+<div class="screen" id="s-h2">
+  <div class="card">
+    <div class="hint-label">Ledtråd #2</div>
+    <span class="emoji-big">🐱</span>
+    <p>Efter tävlingen där jag förmodligen har vunnit är det dags för att stanna på ett pitstop hos en riktigt snabb katt, mjau?</p>
+    <button class="btn btn-primary" onclick="go('s-h3')">Nästa ledtråd →</button>
+    <div class="dots">
+      <div class="dot on"></div><div class="dot on"></div><div class="dot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Hint 3: Surfers -->
+<div class="screen" id="s-h3">
+  <div class="card">
+    <div class="hint-label">Ledtråd #3</div>
+    <span class="emoji-big">🌊</span>
+    <p>Till slut ska vi surfa på vågorna som två hästar från öst, känner du den kinetiska energin?</p>
+    <button class="btn btn-primary" onclick="go('s-ask')">Jag tror jag fattar... →</button>
+    <div class="dots">
+      <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div>
+    </div>
+  </div>
+</div>
+
+<!-- The Ask -->
+<div class="screen" id="s-ask">
+  <div class="card">
+    <span class="emoji-big">💌</span>
+    <h2 style="font-size:1.65rem; color:#fff; margin-bottom:28px;">
+      Vill du bli min (sena) date på alla hjärtans dag? 🥺
+    </h2>
+    <div class="answer-buttons">
+      <button class="btn btn-yes" onclick="go('s-yes')">Ja!! 💕</button>
+      <button class="btn btn-no" id="noBtn"
+        onmouseover="runAway()" onclick="runAway()">Nej</button>
+    </div>
+    <span class="no-warning">⚠️ Tryck INTE på nej-knappen. Gör det inte. Snälla.</span>
+  </div>
+</div>
+
+<!-- Celebration -->
+<div class="screen" id="s-yes">
+  <div class="card">
+    <span class="big-heart">❤️</span>
+    <h1>Självklart!! 🎉</h1>
+    <p>Här får du en present för att starta av dagen med ett pang! 🎁</p>
+    <p class="muted" style="margin-top:24px;">— Jesper 🥰</p>
+  </div>
+</div>
+
+<script>
+  // Twinkling stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.2 + 0.4;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${(Math.random()*2+1).toFixed(1)}s`;
+    starsEl.appendChild(s);
+  }
+
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 's-yes') confetti();
+  }
+
+  // No button chaos
+  const taunts = [
+    'Nej 😛', 'Hehe nej', 'Nope!', 'Försök igen',
+    'Nä nä nä', 'Aldrig!', 'Inte en chans', '😂 Nej',
+    'Du hittar mig inte', 'Catch me if you can'
+  ];
+  let noEscapes = 0;
+
+  function runAway() {
+    const btn = document.getElementById('noBtn');
+    const bw = btn.offsetWidth  || 100;
+    const bh = btn.offsetHeight || 44;
+    const maxX = window.innerWidth  - bw  - 16;
+    const maxY = window.innerHeight - bh  - 16;
+
+    // Random position anywhere on screen
+    const nx = Math.random() * maxX;
+    const ny = Math.random() * maxY;
+
+    // Random spin direction each escape
+    const spin = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 360);
+
+    // Change label to a taunt
+    btn.textContent = taunts[noEscapes % taunts.length];
+    noEscapes++;
+
+    // Fast snappy movement — no fade, full opacity, random spin
+    btn.style.transition = 'left 0.15s cubic-bezier(.2,1.6,.4,1), top 0.15s cubic-bezier(.2,1.6,.4,1), transform 0.3s ease';
+    btn.style.position  = 'fixed';
+    btn.style.left      = nx + 'px';
+    btn.style.top       = ny + 'px';
+    btn.style.opacity   = '1';
+    btn.style.transform = `rotate(${spin}deg) scale(${0.95 + Math.random() * 0.2})`;
+    btn.style.zIndex    = '999';
+
+    // Shake in place briefly after landing
+    setTimeout(() => {
+      btn.style.transition = 'transform 0.08s ease';
+      btn.style.transform  = `rotate(${spin + 8}deg) scale(1.1)`;
+      setTimeout(() => {
+        btn.style.transform = `rotate(${spin - 4}deg) scale(0.95)`;
+        setTimeout(() => {
+          btn.style.transform = `rotate(${spin}deg) scale(1)`;
+        }, 80);
+      }, 80);
+    }, 160);
+  }
+
+  // Track cursor and pre-emptively flee
+  document.addEventListener('mousemove', e => {
+    const btn = document.getElementById('noBtn');
+    if (!btn || btn.style.position !== 'fixed') return;
+    const bx = parseInt(btn.style.left) + (btn.offsetWidth  / 2);
+    const by = parseInt(btn.style.top)  + (btn.offsetHeight / 2);
+    const dx = e.clientX - bx;
+    const dy = e.clientY - by;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 90) runAway();
+  });
+
+  function confetti() {
+    const cols = ['#ff7096','#ff3060','#ffb3c6','#ffffff','#ffd6e0','#ff85a8','#ffc0cb'];
+    for (let i = 0; i < 130; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        const size = Math.random() * 9 + 6;
+        c.style.cssText = `
+          left:${Math.random()*100}vw;
+          top:-20px;
+          width:${size}px;
+          height:${size}px;
+          background:${cols[Math.floor(Math.random()*cols.length)]};
+          border-radius:${Math.random()>0.5?'50%':'3px'};
+          animation-duration:${(Math.random()*2+2).toFixed(1)}s;
+        `;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4500);
+      }, i * 25);
+    }
+  }
+</script>
+</body>
+</html>
